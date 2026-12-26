@@ -14,12 +14,17 @@ Built with **vanilla JavaScript** and styled using **Tailwind CSS** for a sleek,
 - Keyboard-friendly navigation:
   - Press **Enter** after typing task to jump to date/time input
   - Press **Enter** on date/time input to add the task immediately
+- Overdue tasks are highlighted
 - Persistent task storage using `localStorage`
 - Smooth animations and clean UI design
 - Responsive layout optimized for all screen sizes
 
 ---
 
+
+## ▶️ Run
+
+Open `index.html` in any browser. No build step.
 
 ## 🛠 Built With
 
@@ -40,4 +45,4 @@ Contributions are welcome! Feel free to fork the repo and submit pull requests w
 ---
 
 Made with ❤️ by Praveen Kumar Nayak  
-[linkdin Profile](www.linkedin.com/in/praveen-kumar-nayak)
+[LinkedIn profile](https://www.linkedin.com/in/praveen-kumar-nayak)

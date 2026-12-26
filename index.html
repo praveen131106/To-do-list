@@ -31,7 +31,12 @@
     const taskInput = document.getElementById('taskInput');
     const taskDate = document.getElementById('taskDate');
 
-    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    // A damaged or blocked localStorage must not stop the app from loading.
+    let tasks = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem('tasks'));
+      if (Array.isArray(saved)) tasks = saved;
+    } catch { /* start with an empty list */ }
 
     function saveTasks() {
       localStorage.setItem('tasks', JSON.stringify(tasks));
@@ -39,11 +44,18 @@
 
     function renderTasks() {
       taskList.innerHTML = '';
+      if (!tasks.length) {
+        const empty = document.createElement('li');
+        empty.className = 'text-center text-gray-500 py-6';
+        empty.textContent = 'No tasks yet. Add your first one above.';
+        taskList.appendChild(empty);
+      }
       tasks.forEach((task, index) => {
         const li = document.createElement('li');
         li.className = 'bg-gray-100 p-4 rounded-2xl flex justify-between items-start shadow-md transition-all';
 
         const left = document.createElement('div');
+        left.className = 'min-w-0'; // lets long words wrap instead of pushing the buttons out
         const title = document.createElement('p');
         title.textContent = task.text;
         title.className = 'font-medium text-gray-800 break-words';
@@ -55,7 +67,9 @@
         time.className = 'text-xs text-gray-500 mt-1';
         if (task.time) {
           const date = new Date(task.time);
-          time.textContent = `Due: ${date.toLocaleString()}`;
+          const late = !task.done && date < new Date();
+          time.textContent = `${late ? 'Overdue' : 'Due'}: ${date.toLocaleString()}`;
+          if (late) time.className = 'text-xs text-red-600 font-semibold mt-1';
         }
 
         left.append(title);
@@ -67,6 +81,7 @@
         const completeBtn = document.createElement('button');
         completeBtn.textContent = '✅';
         completeBtn.title = 'Mark as Complete';
+        completeBtn.setAttribute('aria-label', 'Mark as Complete: ' + task.text);
         completeBtn.onclick = () => {
           tasks[index].done = !tasks[index].done;
           saveTasks();
@@ -76,8 +91,9 @@
         const editBtn = document.createElement('button');
         editBtn.textContent = '✏️';
         editBtn.title = 'Edit Task';
+        editBtn.setAttribute('aria-label', 'Edit Task: ' + task.text);
         editBtn.onclick = () => {
-          const newText = prompt('Edit task:', task.text);
+          const newText = (prompt('Edit task:', task.text) || '').trim();
           if (newText) {
             tasks[index].text = newText;
             saveTasks();
@@ -88,6 +104,7 @@
         const deleteBtn = document.createElement('button');
         deleteBtn.textContent = '🗑️';
         deleteBtn.title = 'Delete Task';
+        deleteBtn.setAttribute('aria-label', 'Delete Task: ' + task.text);
         deleteBtn.onclick = () => {
           tasks.splice(index, 1);
           saveTasks();
@@ -108,11 +125,6 @@
         taskInput.focus();
         return;
       }
-      if (!time) {
-        taskDate.focus();
-        return;
-      }
-
       tasks.push({ text, time, done: false });
       saveTasks();
       renderTasks();
